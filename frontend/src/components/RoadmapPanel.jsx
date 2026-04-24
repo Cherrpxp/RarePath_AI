@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import axios from 'axios'
+import { getRoadmap } from '../api'
 
 // Cohesive clinical palette — all phases sit within the same family
 const PHASE_COLOR = {
@@ -123,11 +123,7 @@ export default function RoadmapPanel({ drug, diseaseName, onNextCandidate }) {
     setRoadmap(null)
     setLoading(true)
     setError(null)
-    axios.post('http://localhost:5000/api/roadmap', {
-      drug_name:        drug.name,
-      disease_name:     diseaseName,
-      confidence_score: drug.confidence,
-    })
+    getRoadmap(drug.name, diseaseName, drug.confidence)
       .then(r => setRoadmap(r.data))
       .catch(e => setError(e.response?.data?.error || 'Roadmap generation failed'))
       .finally(() => setLoading(false))
