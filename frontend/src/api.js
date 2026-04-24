@@ -465,8 +465,73 @@ export const predictDrugs = (diseaseId, topK) => {
   }, 650)
 }
 
-export const getGraph = () =>
-  USE_MOCK ? mockOk({ nodes: [], edges: [] }, 200) : api.get('/api/graph')
+// ═════════════════════════════════════════════════════════════════════════════
+// KNOWLEDGE SUBGRAPH — Disease → Gene → Drug for a given disease
+// ═════════════════════════════════════════════════════════════════════════════
+const buildSubgraph = (orphaNum, topK = 10) => {
+  const disease = DISEASES[orphaNum]
+  if (!disease) return { nodes: [], links: [] }
+
+  const drugs = (PREDICTIONS[orphaNum] || genericPredictions(orphaNum)).slice(0, topK)
+  const geneCount = disease.genes.length
+
+  const nodes = []
+  const links = []
+
+  // disease node
+  nodes.push({
+    id: `D:${disease.orpha_id}`,
+    type: 'disease',
+    label: disease.name,
+    group: 1,
+  })
+
+  // gene nodes + disease↔gene edges
+  disease.genes.forEach(g => {
+    nodes.push({
+      id: `G:${g.symbol}`,
+      type: 'gene',
+      label: g.symbol,
+      fullName: g.name,
+      group: 2,
+    })
+    links.push({
+      source: `D:${disease.orpha_id}`,
+      target: `G:${g.symbol}`,
+      type: 'associated_with',
+    })
+  })
+
+  // drug nodes + drug↔gene edges (1–3 deterministic gene targets per drug)
+  drugs.forEach((d, i) => {
+    nodes.push({
+      id: `R:${d.chembl_id}`,
+      type: 'drug',
+      label: d.name,
+      chemblId: d.chembl_id,
+      confidence: d.confidence,
+      known: d.known_treatment,
+      group: d.known_treatment ? 3 : 4,
+    })
+    const targetCount = d.tier <= 2 ? 3 : d.tier === 3 ? 2 : 1
+    for (let k = 0; k < targetCount; k++) {
+      const geneIdx = (i * 3 + k * 7 + parseInt(orphaNum, 10)) % geneCount
+      links.push({
+        source: `R:${d.chembl_id}`,
+        target: `G:${disease.genes[geneIdx].symbol}`,
+        type: 'targets',
+      })
+    }
+  })
+
+  return { nodes, links }
+}
+
+export const getGraph = (diseaseId, topK = 10) => {
+  if (!USE_MOCK) return api.get('/api/graph')
+  const orphaNum = String(diseaseId || '').replace('ORPHA:', '')
+  return mockOk(buildSubgraph(orphaNum, topK), 250)
+}
 
 export const getRoadmap = (drugName, diseaseName, confidence) => {
   if (!USE_MOCK) {

@@ -1,6 +1,7 @@
 import { useState, useEffect, Fragment } from 'react'
 import { getDisease, predictDrugs, getHealth } from './api'
 import RoadmapPanel from './components/RoadmapPanel'
+import KnowledgeGraph from './components/KnowledgeGraph'
 import './App.css'
 
 const DISEASE_OPTIONS = [
@@ -171,6 +172,26 @@ export default function App() {
           </section>
         )}
 
+        {/* Knowledge Graph */}
+        {predictions && (
+          <KnowledgeGraph
+            diseaseId={diseaseId}
+            topK={Math.min(topK, 10)}
+            selectedDrugId={roadmapDrug?.chembl_id}
+            onDrugClick={(drug) => {
+              const idx = predictions.predictions.findIndex(p => p.chembl_id === drug.chembl_id)
+              if (idx >= 0) {
+                setRoadmapIdx(idx)
+                setRoadmapDrug(predictions.predictions[idx])
+                setTimeout(() => {
+                  document.getElementById('roadmap-anchor')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }, 80)
+              }
+            }}
+          />
+        )}
+
         {/* Predictions Table */}
         {predictions && (
           <>
@@ -298,19 +319,21 @@ export default function App() {
             </section>
 
             {/* Roadmap panel */}
-            {roadmapDrug && (
-              <RoadmapPanel
-                drug={roadmapDrug}
-                diseaseName={diseaseInfo?.name || 'Thalassemia'}
-                onNextCandidate={() => {
-                  const next = roadmapIdx + 1
-                  if (next < predictions.predictions.length) {
-                    setRoadmapIdx(next)
-                    setRoadmapDrug(predictions.predictions[next])
-                  }
-                }}
-              />
-            )}
+            <div id="roadmap-anchor" style={{ scrollMarginTop: 80 }}>
+              {roadmapDrug && (
+                <RoadmapPanel
+                  drug={roadmapDrug}
+                  diseaseName={diseaseInfo?.name || 'Thalassemia'}
+                  onNextCandidate={() => {
+                    const next = roadmapIdx + 1
+                    if (next < predictions.predictions.length) {
+                      setRoadmapIdx(next)
+                      setRoadmapDrug(predictions.predictions[next])
+                    }
+                  }}
+                />
+              )}
+            </div>
 
             {/* Method card */}
             <section className="card method-card">
