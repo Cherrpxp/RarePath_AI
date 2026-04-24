@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Fragment } from 'react'
 import { getDisease, predictDrugs, getHealth } from './api'
 import RoadmapPanel from './components/RoadmapPanel'
 import './App.css'
@@ -19,7 +19,11 @@ const DISEASE_OPTIONS = [
 
 function ConfidenceBar({ value }) {
   const pct = Math.round(value * 100)
-  const color = pct >= 90 ? '#22c55e' : pct >= 60 ? '#f59e0b' : '#ef4444'
+  // Clinical, restrained palette: emerald for high, amber for mid, rose for low
+  const color =
+    pct >= 90 ? 'var(--success)' :
+    pct >= 60 ? 'var(--warning)' :
+                'var(--danger)'
   return (
     <div className="bar-wrap">
       <div className="bar-fill" style={{ width: `${pct}%`, background: color }} />
@@ -30,6 +34,18 @@ function ConfidenceBar({ value }) {
 
 function Badge({ children, variant }) {
   return <span className={`badge badge-${variant}`}>{children}</span>
+}
+
+// Small molecule icon — used in empty state
+function MoleculeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="6" r="2" />
+      <circle cx="6"  cy="16" r="2" />
+      <circle cx="18" cy="16" r="2" />
+      <path d="M12 8v6M10.5 15l-3 0M13.5 15l3 0M11 8l-4 7M13 8l4 7" />
+    </svg>
+  )
 }
 
 export default function App() {
@@ -63,7 +79,6 @@ export default function App() {
       ])
       setPredictions(predRes.data)
       setDiseaseInfo(diseaseRes.data)
-      // Auto-generate roadmap for top candidate
       if (predRes.data.predictions?.length > 0) {
         setRoadmapIdx(0)
         setRoadmapDrug(predRes.data.predictions[0])
@@ -75,23 +90,26 @@ export default function App() {
     }
   }
 
+  const statusLabel =
+    apiStatus === 'ready'    ? 'Model Online'
+  : apiStatus === 'offline'  ? 'API Offline'
+  : apiStatus === 'no-model' ? 'Model Not Loaded'
+  :                            'Connecting…'
+
   return (
     <div className="app">
       <header className="header">
         <div className="header-inner">
           <div className="logo">
-            <span className="logo-icon">⬡</span>
-            <div>
+            <div className="logo-mark" aria-hidden="true">R</div>
+            <div className="logo-text">
               <h1>RarePath AI</h1>
-              <p>AI-Powered Drug Repurposing for Rare Diseases in ASEAN</p>
+              <p>Drug repurposing for rare diseases in Southeast Asia</p>
             </div>
           </div>
           <div className={`status-pill status-${apiStatus}`}>
             <span className="status-dot" />
-            {apiStatus === 'ready'    ? 'GNN Model Ready'
-           : apiStatus === 'offline'  ? 'API Offline'
-           : apiStatus === 'no-model' ? 'Model Not Loaded'
-           :                            'Connecting...'}
+            {statusLabel}
           </div>
         </div>
       </header>
@@ -122,8 +140,8 @@ export default function App() {
               disabled={loading || apiStatus !== 'ready'}
             >
               {loading
-                ? <><span className="spinner" />Predicting...</>
-                : 'Run GNN Prediction'}
+                ? <><span className="spinner" />Analyzing…</>
+                : 'Run Prediction'}
             </button>
           </div>
           {error && <p className="error-msg">{error}</p>}
@@ -143,7 +161,7 @@ export default function App() {
               <div className="stat"><span>{diseaseInfo.graph_stats?.relationships}</span>Graph Edges</div>
             </div>
             <div className="gene-list">
-              <p className="gene-list-label">Associated Genes:</p>
+              <p className="gene-list-label">Associated Genes</p>
               {diseaseInfo.genes.map(g => (
                 <span key={g.symbol} className="gene-tag" title={g.name}>{g.symbol}</span>
               ))}
@@ -168,7 +186,7 @@ export default function App() {
                     <th>#</th>
                     <th>Drug Name</th>
                     <th>ChEMBL ID</th>
-                    <th>Confidence Score</th>
+                    <th>Confidence</th>
                     <th>Evidence</th>
                     <th>Status</th>
                   </tr>
@@ -179,9 +197,8 @@ export default function App() {
                     const tier = ev.tier || 4
                     const isEvOpen = evidenceDrug === p.chembl_id
                     return (
-                      <>
+                      <Fragment key={p.chembl_id}>
                         <tr
-                          key={p.chembl_id}
                           className={[
                             p.known_treatment ? 'row-known' : '',
                             roadmapDrug?.chembl_id === p.chembl_id ? 'row-selected' : '',
@@ -220,12 +237,12 @@ export default function App() {
                           </td>
                           <td>
                             {p.known_treatment
-                              ? <Badge variant="known">Known Treatment</Badge>
+                              ? <Badge variant="known">Known</Badge>
                               : <Badge variant="candidate">Candidate</Badge>}
                           </td>
                         </tr>
                         {isEvOpen && (
-                          <tr key={`${p.chembl_id}-ev`} className="ev-detail-row">
+                          <tr className="ev-detail-row">
                             <td colSpan={6}>
                               <div className="ev-panel">
                                 <div className="ev-header">
@@ -271,7 +288,7 @@ export default function App() {
                             </td>
                           </tr>
                         )}
-                      </>
+                      </Fragment>
                     )
                   })}
                 </tbody>
@@ -328,19 +345,24 @@ export default function App() {
         {/* Empty state */}
         {!predictions && !loading && (
           <div className="empty-state">
-            <div className="empty-icon">⬡</div>
-            <h3>Select a disease and run prediction</h3>
+            <div className="empty-icon"><MoleculeIcon /></div>
+            <h3>Select a disease to begin</h3>
             <p>
-              GNN scores drug candidates against <strong>11 rare diseases</strong> using
-              a <strong>Disease → Gene → Drug</strong> knowledge graph,
-              surfacing known treatments and novel affordable repurposing candidates.
+              Our Graph Neural Network evaluates drug candidates against{' '}
+              <strong>11 rare diseases</strong> using a{' '}
+              <strong>Disease → Gene → Drug</strong> knowledge graph,
+              surfacing known treatments and novel repurposing opportunities.
             </p>
           </div>
         )}
       </main>
 
       <footer className="footer">
-        RarePath AI · SEA-CICSIC 2026 · Orphanet + ChEMBL + Neo4j + PyTorch Geometric + Flask + React
+        <span className="footer-brand">RarePath AI</span>
+        <span className="footer-sep">·</span>
+        SEA-CICSIC 2026
+        <span className="footer-sep">·</span>
+        Orphanet · ChEMBL · Neo4j · PyTorch Geometric
       </footer>
     </div>
   )

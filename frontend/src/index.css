@@ -1,111 +1,160 @@
+/* ═══════════════════════════════════════════════════════════════
+   RarePath AI — Base layer
+   Clinical light theme · design tokens · typography reset
+═══════════════════════════════════════════════════════════════ */
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* ── Surfaces ───────────────────────────────────────────── */
+  --bg:            #ffffff;
+  --bg-soft:       #f8fafc;   /* section backgrounds */
+  --bg-subtle:     #f1f5f9;   /* input fields, chips */
+  --bg-hover:      #f8fafc;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* ── Borders ────────────────────────────────────────────── */
+  --border:        #e2e8f0;   /* default */
+  --border-soft:   #f1f5f9;   /* subtle dividers */
+  --border-strong: #cbd5e1;   /* emphasized */
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
+  /* ── Text ───────────────────────────────────────────────── */
+  --text:          #0f172a;   /* primary */
+  --text-muted:    #475569;   /* secondary */
+  --text-subtle:   #64748b;   /* tertiary / metadata */
+  --text-faint:    #94a3b8;   /* labels, placeholders */
+
+  /* ── Brand · Clinical Navy ──────────────────────────────── */
+  --primary:       #0f2942;   /* deep clinical navy */
+  --primary-hover: #0a1f33;
+  --primary-soft:  #e6ebf1;
+  --primary-text:  #ffffff;
+
+  /* ── Accent · Medical Teal ──────────────────────────────── */
+  --accent:        #0d9488;   /* teal-600 */
+  --accent-hover:  #0f766e;
+  --accent-soft:   #ccfbf1;   /* teal-100 */
+  --accent-fade:   #f0fdfa;   /* teal-50 */
+
+  /* ── Semantic ───────────────────────────────────────────── */
+  --success:       #047857;
+  --success-bg:    #ecfdf5;
+  --success-border:#a7f3d0;
+
+  --warning:       #b45309;
+  --warning-bg:    #fffbeb;
+  --warning-border:#fcd34d;
+
+  --danger:        #b91c1c;
+  --danger-bg:     #fef2f2;
+  --danger-border: #fecaca;
+
+  --info:          #1e40af;
+  --info-bg:       #eff6ff;
+  --info-border:   #bfdbfe;
+
+  /* ── Radius ─────────────────────────────────────────────── */
+  --r-sm:   4px;
+  --r-md:   8px;
+  --r-lg:   12px;
+  --r-xl:   16px;
+  --r-full: 9999px;
+
+  /* ── Shadow ─────────────────────────────────────────────── */
+  --shadow-xs: 0 1px 2px rgb(15 41 66 / 0.04);
+  --shadow-sm: 0 1px 3px rgb(15 41 66 / 0.06), 0 1px 2px rgb(15 41 66 / 0.04);
+  --shadow-md: 0 4px 12px rgb(15 41 66 / 0.06), 0 2px 4px rgb(15 41 66 / 0.03);
+  --shadow-lg: 0 12px 32px rgb(15 41 66 / 0.08), 0 4px 8px rgb(15 41 66 / 0.04);
+
+  /* ── Type ───────────────────────────────────────────────── */
+  --sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --serif:
+    'Instrument Serif', 'Source Serif Pro', 'Iowan Old Style',
+    'Apple Garamond', 'Baskerville', 'Georgia', serif;
+  --mono:
+    ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono',
+    Menlo, Consolas, monospace;
+
+  /* ── Motion ─────────────────────────────────────────────── */
+  --ease:     cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-med:  250ms;
+
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  text-rendering: optimizeLegibility;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
+/* ── Reset ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
 
 body {
-  margin: 0;
+  background: var(--bg-soft);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
+  width: 100%;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
+/* ── Base typography ────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
   margin: 0;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 
-code,
-.counter {
+p { margin: 0; }
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease);
+}
+a:hover { color: var(--accent-hover); }
+
+code, kbd, samp, pre {
   font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+  font-size: 0.92em;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
 }
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+/* ── Scrollbar ──────────────────────────────────────────── */
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--r-full);
+  border: 2px solid var(--bg-soft);
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }

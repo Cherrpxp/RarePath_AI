@@ -1,9 +1,15 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 
-const PHASE_COLOR  = { 1: '#38bdf8', 2: '#a78bfa', 3: '#34d399', 4: '#fb923c' }
-const PHASE_ICON   = { 1: '💻', 2: '🧪', 3: '🐭', 4: '🏥' }
-const PHASE_BG     = { 1: '#38bdf808', 2: '#a78bfa08', 3: '#34d39908', 4: '#fb923c08' }
+// Cohesive clinical palette — all phases sit within the same family
+const PHASE_COLOR = {
+  1: '#0284c7',  // sky-600   · In-silico / Computational
+  2: '#0d9488',  // teal-600  · Biochemical
+  3: '#0f2942',  // navy      · Preclinical
+  4: '#047857',  // emerald-700 · Translational
+}
+
+const PHASE_LABEL = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' }
 
 function PaperCard({ paper }) {
   return (
@@ -20,26 +26,31 @@ function PaperCard({ paper }) {
 function PhaseBlock({ phase, defaultOpen }) {
   const [open, setOpen] = useState(defaultOpen)
   const color = PHASE_COLOR[phase.id]
-  const bg    = PHASE_BG[phase.id]
 
   return (
     <div className="phase-block" style={{ '--pc': color }}>
       <button className="phase-header" onClick={() => setOpen(o => !o)}>
-        <span className="phase-icon-wrap" style={{ background: color + '22', color }}>
-          {PHASE_ICON[phase.id]}
+        <span
+          className="phase-icon-wrap"
+          style={{
+            background: `${color}14`,
+            color,
+            border: `1px solid ${color}33`,
+          }}
+        >
+          {PHASE_LABEL[phase.id]}
         </span>
         <span className="phase-name">{phase.name}</span>
         <span className="phase-duration">{phase.duration}</span>
-        <span className="phase-chevron" style={{ color }}>{open ? '▲' : '▼'}</span>
+        <span className="phase-chevron">{open ? '▲' : '▼'}</span>
       </button>
 
       {open && (
-        <div className="phase-body" style={{ background: bg }}>
-
+        <div className="phase-body">
           {/* Warning box */}
           {phase.warnings?.length > 0 && (
             <div className="warn-box">
-              <span className="warn-icon">⚠</span>
+              <span className="warn-icon" aria-hidden="true">⚠</span>
               <div>
                 <strong>Safety / Toxicity Flags</strong>
                 <ul className="warn-list">
@@ -55,7 +66,10 @@ function PhaseBlock({ phase, defaultOpen }) {
               <h4 className="col-title" style={{ color }}>Experiments</h4>
               <ul className="phase-list">
                 {phase.experiments.map((e, i) => (
-                  <li key={i}><span className="list-dot" style={{ background: color }} />{e}</li>
+                  <li key={i}>
+                    <span className="list-dot" style={{ background: color }} />
+                    {e}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -63,15 +77,22 @@ function PhaseBlock({ phase, defaultOpen }) {
               <h4 className="col-title" style={{ color }}>Success Metrics</h4>
               <ul className="phase-list">
                 {phase.metrics.map((m, i) => (
-                  <li key={i}><span className="list-dot" style={{ background: color }} />{m}</li>
+                  <li key={i}>
+                    <span className="list-dot" style={{ background: color }} />
+                    {m}
+                  </li>
                 ))}
               </ul>
             </div>
           </div>
 
           {/* Outcome */}
-          <div className="outcome-box" style={{ borderColor: color + '44', background: color + '0d' }}>
-            <strong style={{ color }}>Expected Outcome: </strong>{phase.outcome}
+          <div
+            className="outcome-box"
+            style={{ borderLeftColor: color }}
+          >
+            <strong style={{ color }}>Expected Outcome: </strong>
+            {phase.outcome}
           </div>
 
           {/* Papers */}
@@ -115,7 +136,7 @@ export default function RoadmapPanel({ drug, diseaseName, onNextCandidate }) {
   if (loading) return (
     <section className="card roadmap-loading">
       <span className="spinner" />
-      <span>Generating experimental roadmap + fetching PubMed papers…</span>
+      <span>Generating experimental roadmap and fetching PubMed references…</span>
     </section>
   )
 
