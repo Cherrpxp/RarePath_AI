@@ -1,42 +1,82 @@
-/.vscode
-/A-Math.lnk
-/anal lab
-/Basic NLP
-/books.db
-/book_full.py
-/Canva.lnk
-/CapCut.lnk
-/chatbot
-/Converter
-/desktop.ini
-/Discord.lnk
-/Graphic ART
-/HyperChem
-/In-class workshop
-/Internet
-/kaggle
-/karel-exercise
-/kiro
-/LINE - Copy.lnk
-/LINE.lnk
-/Microsoft Edge.lnk
-/Microsoft Office 2013
-/Mitephol_Database
-/Multimedia
-/Neo4j Desktop 2.lnk
-/New folder
-/New folder (2)
-/NLP.py
-/PA2 File
-/PDF Acrobat Converter
-/POV-Ray for Windows v3.62.lnk
-/Sample POV-Ray 3.6 Scenes.lnk
-/senior project
-/Senior project.Data
-/Senior project.enl
-/test_docs
-/train_docs
-/Week 2_ in - class tutorial-20250815T061930Z-1-001
-/Zoom Workplace.lnk
-/~$Use_Cases_เน็ตทรูดีที่สุด ver2.xlsx
-/มิตรผล_Database
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Data files
+data/raw/
+data/processed/
+data/cache/
+data/**/*.json
+data/**/*.csv
+data/**/*.xml
+
+# Model checkpoints
+models/checkpoints/
+*.pth
+*.pt
+
+# Logs
+logs/
+*.log
+
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Frontend build
+frontend/build/
+frontend/node_modules/
+frontend/.env.local
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Misc
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp

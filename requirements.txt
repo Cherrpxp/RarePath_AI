@@ -1,0 +1,32 @@
+# RarePath AI — Python Dependencies
+# Python 3.9+ recommended
+
+# --- HTTP & environment ---
+requests>=2.31.0
+python-dotenv>=1.0.0
+
+# --- Web API ---
+Flask>=3.0.0
+Flask-CORS>=4.0.0
+
+# --- Graph Database ---
+neo4j>=5.14.0
+
+# --- Machine Learning ---
+# Install PyTorch FIRST matching your CUDA/CPU setup:
+#   CPU-only:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   CUDA 12.1: pip install torch --index-url https://download.pytorch.org/whl/cu121
+# Then install torch-geometric + scatter/sparse extensions matching torch version:
+#   pip install torch-geometric
+#   (For full GPU support, see: https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html)
+torch>=2.1.0
+torch-geometric>=2.4.0
+
+# --- Data / utilities ---
+numpy>=1.24.0
+pandas>=2.0.0
+
+# --- Dev / testing (optional) ---
+pytest>=7.4.0
+black>=23.11.0
+flake8>=6.1.0
