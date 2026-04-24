@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  neo4j:
+    image: neo4j:5.13
+    container_name: rarepath-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/rarepath_password_2026
+      NEO4J_apoc_export_allow__all__SHORT: "true"
+      NEO4J_dbms_security_procedures_unrestricted: "apoc.*"
+    ports:
+      - "7687:7687"
+      - "7474:7474"
+    volumes:
+      - neo4j_data:/var/lib/neo4j/data
+      - neo4j_logs:/var/lib/neo4j/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7474"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+
+# Usage:
+# docker-compose up -d
+# 
+# Access Neo4j:
+# - Browser: http://localhost:7474
+# - Bolt: bolt://localhost:7687
+# - Username: neo4j
+# - Password: rarepath_password_2026
+#
+# Stop:
+# docker-compose down
