@@ -26,7 +26,9 @@ function ConfidenceBar({ value }) {
                 'var(--danger)'
   return (
     <div className="bar-wrap">
-      <div className="bar-fill" style={{ width: `${pct}%`, background: color }} />
+      <div className="bar-track">
+        <div className="bar-fill" style={{ width: `${pct}%`, background: color }} />
+      </div>
       <span className="bar-label">{pct}%</span>
     </div>
   )
